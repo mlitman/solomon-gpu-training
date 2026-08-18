@@ -71,14 +71,31 @@ pretend otherwise:
 - **Descriptor generation (notebook 01) is CPU work.** The GPU sits idle. This
   is often the slowest step in a real QSAR project.
 - **Random forest is CPU-only** in scikit-learn. No GPU option exists there.
-- **XGBoost uses the GPU**, but on a few hundred molecules the data-transfer
-  overhead can make it *slower*. Notebook 02 measures this rather than
-  asserting it, and also shows the large-data case where the GPU wins clearly.
+- **XGBoost uses the GPU, but only wins by 2–3x here.** Solomon's CPU is a
+  24-core Threadripper PRO with 48 threads, and XGBoost parallelises across
+  them well. Notebook 02 measures this on both a small and a 200,000-row
+  dataset rather than asserting a number.
 - **Neural networks and hyper-parameter searches (notebook 03) are where the
   GPU earns its keep** — training dozens of candidate models is exactly the
-  workload these cards are built for.
+  workload these cards are built for. Raw matrix arithmetic in notebook 00
+  measures ~11x.
 
 Knowing which of your steps is which will save more time than any tuning trick.
+
+### Measured on Solomon
+
+Numbers from an actual end-to-end run of these notebooks (900 molecules, 992
+descriptors), so you know what to expect:
+
+| Model | R² | Training time |
+|---|---|---|
+| Random forest (CPU) | 0.998 | 1.2 s |
+| XGBoost (CPU) | 0.998 | 5.3 s |
+| XGBoost (GPU) | 0.999 | 1.7 s |
+| Neural net + Hyperband (GPU) | 0.982 | ~1.5 min search |
+
+The target is a *computed* property, which is why the scores are so high — real
+assay data is noisier and will not look like this.
 
 ---
 
